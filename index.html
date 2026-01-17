@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Dictionary </title>
+    <!-- Fonts for English and Urdu -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS STYLING --- */
+        :root {
+            --primary: #6C5CE7; /* Modern Purple */
+            --secondary: #a29bfe;
+            --bg: #dfe6e9;
+            --white: #ffffff;
+            --text: #2d3436;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 450px;
+            background: var(--white);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        header h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        header p {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #b2bec3;
+            margin-bottom: 25px;
+        }
+
+        /* Search Section */
+        .search-box {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f2f6;
+            border-radius: 50px;
+            padding: 5px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .search-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 10px 15px;
+            font-size: 1rem;
+            color: var(--text);
+        }
+
+        .icon-btn {
+            background: var(--white);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-left: 5px;
+        }
+
+        .icon-btn:hover {
+            background: var(--primary);
+            color: var(--white);
+            transform: scale(1.1);
+        }
+
+        /* Loading Spinner */
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        /* Results Section */
+        .result-card {
+            display: none; /* Hidden initially */
+            margin-top: 25px;
+            animation: slideUp 0.4s ease forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .word-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .word-row h2 {
+            font-size: 2.2rem;
+            text-transform: capitalize;
+            color: var(--text);
+        }
+
+        .phonetic {
+            color: var(--secondary);
+            font-style: italic;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Urdu Meaning Box */
+        .urdu-box {
+            background: linear-gradient(135deg, #6C5CE7, #a29bfe);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: right;
+            margin: 15px 0;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3);
+            transition: transform 0.3s;
+        }
+
+        .urdu-box:hover {
+            transform: scale(1.02);
+        }
+
+        .urdu-box h3 {
+            font-family: 'Noto Nastaliq Urdu', serif;
+            font-size: 1.8rem;
+            font-weight: normal;
+            line-height: 1.5;
+        }
+
+        .urdu-box span {
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            font-size: 0.7rem;
+            opacity: 0.8;
+            font-family: 'Poppins', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Details */
+        .detail-item {
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .detail-item h4 {
+            font-size: 0.85rem;
+            color: #636e72;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .detail-item p {
+            font-size: 0.95rem;
+            line-height: 1.4;
+            color: #2d3436;
+        }
+
+        .error-msg {
+            display: none;
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+
+        /* Audio Button specific style in result */
+        .audio-btn {
+            background: #ffeaa7;
+            color: #fdcb6e;
+            width: 45px;
+            height: 45px;
+        }
+        .audio-btn:hover {
+            background: #fdcb6e;
+            color: #fff;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Smart Dictionary</h1>
+        <p> English to Urdu • Voice</p>
+    </header>
+
+    <div class="search-box">
+        <input type="text" id="inp-word" placeholder="Type a word (e.g., Success)..." onkeypress="checkEnter(event)">
+        
+        <button class="icon-btn" onclick="startVoice()" title="Speak">
+            🎤
+        </button>
+        <button class="icon-btn" onclick="fetchData()" title="Search">
+            🔍
+        </button>
+    </div>
+
+    <div class="loader" id="loader">Running AI Search...</div>
+    <div class="error-msg" id="error">Word not found or API issue.</div>
+
+    <div class="result-card" id="result">
+        <div class="word-row">
+            <h2 id="word">Word</h2>
+            <button class="icon-btn audio-btn" onclick="playSound()">🔊</button>
+        </div>
+        <span class="phonetic" id="phonetic">/text/</span>
+
+        <!-- Urdu Translation -->
+        <div class="urdu-box">
+            <span>Urdu Meaning</span>
+            <h3 id="urdu">...</h3>
+        </div>
+
+        <div class="detail-item">
+            <h4>Definition</h4>
+            <p id="definition">...</p>
+        </div>
+
+        <div class="detail-item">
+            <h4>Example</h4>
+            <p id="example">...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- JAVASCRIPT LOGIC ---
+
+    const urlDict = "https://api.dictionaryapi.dev/api/v2/entries/en/";
+    const urlTrans = "https://api.mymemory.translated.net/get?q=";
+
+    const resultDiv = document.getElementById("result");
+    const loader = document.getElementById("loader");
+    const errorDiv = document.getElementById("error");
+    const soundBtn = document.querySelector(".audio-btn");
+    let currentAudio = null;
+
+    function checkEnter(e) {
+        if(e.key === "Enter") fetchData();
+    }
+
+    async function fetchData() {
+        let word = document.getElementById("inp-word").value.trim();
+        if (!word) return;
+
+        // UI Reset
+        resultDiv.style.display = "none";
+        errorDiv.style.display = "none";
+        loader.style.display = "block";
+        currentAudio = null;
+
+        try {
+            // 1. Fetch English Data (Definition, Audio, Phonetic)
+            const resEn = await fetch(`${urlDict}${word}`);
+            
+            if(!resEn.ok) throw new Error("Word not found");
+            const dataEn = await resEn.json();
+
+            // 2. Fetch Urdu Translation (Using MyMemory Free API)
+            const resUr = await fetch(`${urlTrans}${word}&langpair=en|ur`);
+            const dataUr = await resUr.json();
+
+            displayResult(dataEn[0], dataUr);
+
+        } catch (err) {
+            console.error(err);
+            loader.style.display = "none";
+            errorDiv.style.display = "block";
+            errorDiv.innerText = "Sorry, word not found in database.";
+        }
+    }
+
+    function displayResult(enData, urData) {
+        loader.style.display = "none";
+        resultDiv.style.display = "block";
+
+        // --- Setting English Data ---
+        document.getElementById("word").innerText = enData.word;
+        document.getElementById("phonetic").innerText = enData.phonetic || (enData.phonetics[0] ? enData.phonetics[0].text : "");
+        
+        // Find Definition & Example
+        let meanings = enData.meanings[0];
+        let def = meanings.definitions[0];
+        
+        document.getElementById("definition").innerText = def.definition;
+        document.getElementById("example").innerText = def.example || "No example sentence available.";
+
+        // Handle Audio
+        // Try to find a valid audio link in the array
+        let audioSrc = "";
+        for(let phon of enData.phonetics) {
+            if(phon.audio && phon.audio !== "") {
+                audioSrc = phon.audio;
+                break;
+            }
+        }
+        
+        if (audioSrc) {
+            currentAudio = new Audio(audioSrc);
+            soundBtn.style.opacity = "1";
+            soundBtn.style.cursor = "pointer";
+        } else {
+            soundBtn.style.opacity = "0.5";
+            soundBtn.style.cursor = "not-allowed";
+        }
+
+        // --- Setting Urdu Data ---
+        // MyMemory API returns matches. The best match is usually index 0.
+        // Checking if translation exists
+        let urduText = urData.responseData.translatedText;
+        
+        // Sometimes API returns same english word if translation not found
+        if(urduText.toLowerCase() === enData.word.toLowerCase()) {
+            urduText = "Translation unavailable";
+        }
+
+        document.getElementById("urdu").innerText = urduText;
+    }
+
+    function playSound() {
+        if (currentAudio) {
+            currentAudio.play();
+        } else {
+            // Fallback to browser TTS if API audio missing
+            let word = document.getElementById("word").innerText;
+            let utterance = new SpeechSynthesisUtterance(word);
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    // --- Voice Input (Mic) ---
+    function startVoice() {
+        if (!('webkitSpeechRecognition' in window)) {
+            alert("Please use Google Chrome for voice features.");
+            return;
+        }
+        
+        let recognition = new webkitSpeechRecognition();
+        recognition.lang = "en-US";
+        
+        document.getElementById("inp-word").placeholder = "Listening...";
+        
+        recognition.onresult = (event) => {
+            let spokenWord = event.results[0][0].transcript;
+            document.getElementById("inp-word").value = spokenWord;
+            fetchData(); // Auto search
+            document.getElementById("inp-word").placeholder = "Type a word...";
+        };
+        
+        recognition.start();
+    }
+
+</script>
+
+</body>
+</html>
